@@ -9,5 +9,5 @@ data:
   DB_HOST: postgres-product
   DB_PORT: "5432"
   DB_NAME: products_db
+  CPU_WORK_FACTOR: "25000"
   LOG_LEVEL: INFO
-
