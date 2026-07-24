@@ -61,3 +61,17 @@
 - Định nghĩa `Service` cho `user-service` nằm ở [k8s/user/service.yaml](./k8s/user/service.yaml)
 - `order-service` gọi các service khác trong [order-service/src/index.js](./order-service/src/index.js)
 - Namespace nằm ở [k8s/namespace.yaml](./k8s/namespace.yaml)
+
+## Bổ sung sau Lab 5
+
+Sau Lab 5, kiến trúc Kubernetes của project có thêm lớp autoscaling cho `product-service`:
+
+- `Metrics Server` cung cấp dữ liệu CPU cho HPA
+- `HorizontalPodAutoscaler` theo dõi CPU trung bình của `product-service`
+- `product-service` có thêm `resources.requests.cpu` để HPA tính toán chính xác
+
+Các file liên quan:
+
+- [k8s/product/deployment.yaml](./k8s/product/deployment.yaml)
+- [k8s/product/hpa.yaml](./k8s/product/hpa.yaml)
+- [LAB5-AUTOSCALING.md](./LAB5-AUTOSCALING.md)

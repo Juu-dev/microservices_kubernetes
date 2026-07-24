@@ -71,6 +71,12 @@ microservices-kubernetes/
 
 Mỗi response đều có `hostname` để bạn quan sát Pod nào đang phục vụ request khi scale.
 
+## Tài liệu theo lab
+
+- Lab 4: nội dung chính nằm ngay trong file này
+- Lab 4 bổ sung sơ đồ: [KUBERNETES-ARCHITECTURE.md](./KUBERNETES-ARCHITECTURE.md)
+- Lab 5 Autoscaling: [LAB5-AUTOSCALING.md](./LAB5-AUTOSCALING.md)
+
 ## Phần 1. Chuẩn bị Kubernetes
 
 Tạo namespace:
@@ -267,6 +273,27 @@ Bạn sẽ thấy trạng thái `ImagePullBackOff`.
 ```bash
 make k8s-delete
 ```
+
+## Lab 5. Autoscaling hệ thống Microservices
+
+Lab 5 đã được tích hợp tiếp trên project hiện tại, tập trung vào `product-service`.
+
+Những phần đã được thêm:
+
+- `resources.requests` và `resources.limits` cho `product-service`
+- HPA tại [k8s/product/hpa.yaml](./k8s/product/hpa.yaml)
+- Pod sinh tải mẫu tại [k8s/product/load-generator.yaml](./k8s/product/load-generator.yaml)
+- Endpoint tạo tải CPU tại [product-service/src/index.js](./product-service/src/index.js)
+
+Chạy nhanh Lab 5:
+
+```bash
+make k8s-apply-autoscaling
+kubectl get hpa -n ecommerce
+kubectl top pods -n ecommerce
+```
+
+Tài liệu chi tiết xem tại [LAB5-AUTOSCALING.md](./LAB5-AUTOSCALING.md).
 
 ## Ghi chú
 
