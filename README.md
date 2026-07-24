@@ -1,22 +1,22 @@
 # Microservices Kubernetes Lab
 
-Project nay hien thuc bai lab microservices Kubernetes voi 4 service Node.js Express va 4 PostgreSQL rieng biet:
+Project này hiện thực bài lab microservices Kubernetes với 4 service Node.js Express và 4 PostgreSQL riêng biệt:
 
 - `user-service`
 - `product-service`
 - `payment-service`
 - `order-service`
 
-Muc tieu cua lab:
+Mục tiêu của lab:
 
-- Deploy nhieu microservices vao Kubernetes
-- Hieu service discovery bang DNS noi bo
-- Tach database cho tung service
-- Su dung `ConfigMap` va `Secret` dung cach
-- Debug cac loi pho bien trong qua trinh van hanh
-- Thuc hanh scale va rolling update
+- Deploy nhiều microservices vào Kubernetes
+- Hiểu service discovery bằng DNS nội bộ
+- Tách database cho từng service
+- Sử dụng `ConfigMap` và `Secret` đúng cách
+- Debug các lỗi phổ biến trong quá trình vận hành
+- Thực hành scale và rolling update
 
-## Kien truc
+## Kiến trúc
 
 ```text
 Order Service
@@ -27,9 +27,9 @@ Order Service
   +-----------------------> PostgreSQL Order
 ```
 
-Tat ca giao tiep giua cac service deu su dung ten `Service` cua Kubernetes, khong hard-code IP.
+Tất cả giao tiếp giữa các service đều sử dụng tên `Service` của Kubernetes, không hard-code IP.
 
-## Cau truc project
+## Cấu trúc project
 
 ```text
 microservices-kubernetes/
@@ -48,14 +48,14 @@ microservices-kubernetes/
 └── Makefile
 ```
 
-## Cong nghe
+## Công nghệ
 
 - Node.js 20
 - Express
 - PostgreSQL
 - Kubernetes `Namespace`, `Deployment`, `Service`, `ConfigMap`, `Secret`, `PersistentVolumeClaim`
 
-## Endpoint chinh
+## Endpoint chính
 
 - `GET /health`
 - `GET /users`
@@ -69,11 +69,11 @@ microservices-kubernetes/
 - `GET /orders/:id`
 - `POST /orders`
 
-Moi response deu co `hostname` de ban quan sat Pod nao dang phuc vu request khi scale.
+Mỗi response đều có `hostname` để bạn quan sát Pod nào đang phục vụ request khi scale.
 
-## Phan 1. Chuan bi Kubernetes
+## Phần 1. Chuẩn bị Kubernetes
 
-Tao namespace:
+Tạo namespace:
 
 ```bash
 kubectl apply -f k8s/namespace.yaml
@@ -81,36 +81,36 @@ kubectl get ns
 kubectl config set-context --current --namespace=ecommerce
 ```
 
-## Phan 2. Build image
+## Phần 2. Build image
 
-Build tung service:
+Build từng service:
 
 ```bash
 make build-images
 ```
 
-Neu ban dung `kind`, can nap image vao cluster:
+Nếu bạn dùng `kind`, cần nạp image vào cluster:
 
 ```bash
 kind load docker-image user-service:v1 product-service:v1 payment-service:v1 order-service:v1
 ```
 
-Neu ban dung Minikube, co the chay:
+Nếu bạn dùng Minikube, có thể chạy:
 
 ```bash
 eval $(minikube docker-env)
 make build-images
 ```
 
-## Phan 3. Deploy database va application
+## Phần 3. Deploy database và application
 
-Apply toan bo manifest:
+Apply toàn bộ manifest:
 
 ```bash
 make k8s-apply
 ```
 
-Kiem tra:
+Kiểm tra:
 
 ```bash
 kubectl get pods -n ecommerce
@@ -118,21 +118,21 @@ kubectl get svc -n ecommerce
 kubectl get pvc -n ecommerce
 ```
 
-## Phan 4. Kiem tra DNS noi bo
+## Phần 4. Kiểm tra DNS nội bộ
 
-Tim pod cua `order-service`:
+Tìm pod của `order-service`:
 
 ```bash
 kubectl get pods -l app=order-service -n ecommerce
 ```
 
-Exec vao pod:
+Exec vào pod:
 
 ```bash
 kubectl exec -it <order-pod> -n ecommerce -- sh
 ```
 
-Thu goi health check giua cac service:
+Thử gọi health check giữa các service:
 
 ```bash
 curl http://user-service:3000/health
@@ -140,7 +140,7 @@ curl http://product-service:3000/health
 curl http://payment-service:3000/health
 ```
 
-## Phan 5. Kiem thu tich hop
+## Phần 5. Kiểm thử tích hợp
 
 Port-forward `order-service`:
 
@@ -148,7 +148,7 @@ Port-forward `order-service`:
 kubectl port-forward svc/order-service 3000:3000 -n ecommerce
 ```
 
-Tao order moi:
+Tạo order mới:
 
 ```bash
 curl -X POST http://localhost:3000/orders \
@@ -156,62 +156,62 @@ curl -X POST http://localhost:3000/orders \
   -d '{"userId":5,"productId":10}'
 ```
 
-Doc lai order va kiem tra dependency:
+Đọc lại order và kiểm tra dependency:
 
 ```bash
 curl http://localhost:3000/orders/1
 curl http://localhost:3000/orders/2
 ```
 
-Khi `order-service` hoat dong dung, no se:
+Khi `order-service` hoạt động đúng, nó sẽ:
 
-1. Goi `user-service`
-2. Goi `product-service`
-3. Goi `payment-service`
-4. Luu order vao `postgres-order`
+1. Gọi `user-service`
+2. Gọi `product-service`
+3. Gọi `payment-service`
+4. Lưu order vào `postgres-order`
 
-## Phan 6. ConfigMap va Secret
+## Phần 6. ConfigMap và Secret
 
-ConfigMap cho moi service nam trong:
+ConfigMap cho mỗi service nằm trong:
 
 - `k8s/user/configmap.yaml`
 - `k8s/product/configmap.yaml`
 - `k8s/payment/configmap.yaml`
 - `k8s/order/configmap.yaml`
 
-Secret dung chung:
+Secret dùng chung:
 
 - `k8s/shared/platform-secret.yaml`
 
-Gia tri dang duoc inject vao Pod thong qua `envFrom` va `secretKeyRef`.
+Giá trị đang được inject vào Pod thông qua `envFrom` và `secretKeyRef`.
 
-## Phan 7. Scale
+## Phần 7. Scale
 
-Scale `product-service` len 5 replicas:
+Scale `product-service` lên 5 replicas:
 
 ```bash
 kubectl scale deployment product-service --replicas=5 -n ecommerce
 kubectl get pods -l app=product-service -n ecommerce
 ```
 
-Goi nhieu lan:
+Gọi nhiều lần:
 
 ```bash
 kubectl port-forward svc/product-service 3001:3000 -n ecommerce
 curl http://localhost:3001/products
 ```
 
-Quan sat truong `hostname` thay doi de thay Service dang phan phoi request giua cac Pod.
+Quan sát trường `hostname` thay đổi để thấy Service đang phân phối request giữa các Pod.
 
-## Phan 8. Rolling update
+## Phần 8. Rolling update
 
-Build image moi:
+Build image mới:
 
 ```bash
 docker build -t product-service:v2 product-service
 ```
 
-Cap nhat deployment:
+Cập nhật deployment:
 
 ```bash
 kubectl set image deployment/product-service product-service=product-service:v2 -n ecommerce
@@ -219,11 +219,11 @@ kubectl rollout status deployment/product-service -n ecommerce
 kubectl get pods -w -n ecommerce
 ```
 
-## Phan 9. Debug
+## Phần 9. Debug
 
-### Loi 1. Sai ten Service
+### Lỗi 1. Sai tên Service
 
-Mo `k8s/order/configmap.yaml`, doi `USER_SERVICE_URL` thanh `http://user-servic:3000`, apply lai va quan sat:
+Mở `k8s/order/configmap.yaml`, đổi `USER_SERVICE_URL` thành `http://user-servic:3000`, apply lại và quan sát:
 
 ```bash
 kubectl logs deployment/order-service -n ecommerce
@@ -231,11 +231,11 @@ kubectl exec -it <order-pod> -n ecommerce -- sh
 curl http://user-servic:3000/health
 ```
 
-Sau do sua lai dung `user-service`.
+Sau đó sửa lại đúng `user-service`.
 
-### Loi 2. Sai mat khau PostgreSQL
+### Lỗi 2. Sai mật khẩu PostgreSQL
 
-Thay doi `POSTGRES_PASSWORD` trong `k8s/shared/platform-secret.yaml`, apply lai:
+Thay đổi `POSTGRES_PASSWORD` trong `k8s/shared/platform-secret.yaml`, apply lại:
 
 ```bash
 kubectl apply -f k8s/shared/platform-secret.yaml
@@ -243,33 +243,33 @@ kubectl rollout restart deployment/user-service -n ecommerce
 kubectl logs deployment/user-service -n ecommerce
 ```
 
-### Loi 3. Service selector sai
+### Lỗi 3. Service selector sai
 
-Thu doi `selector.app` trong `k8s/user/service.yaml`, sau do kiem tra:
+Thử đổi `selector.app` trong `k8s/user/service.yaml`, sau đó kiểm tra:
 
 ```bash
 kubectl get endpoints user-service -n ecommerce
 kubectl describe svc user-service -n ecommerce
 ```
 
-### Loi 4. Image khong ton tai
+### Lỗi 4. Image không tồn tại
 
-Sua `image` trong mot deployment thanh tag sai, sau do:
+Sửa `image` trong một deployment thành tag sai, sau đó:
 
 ```bash
 kubectl describe pod <pod-name> -n ecommerce
 ```
 
-Ban se thay trang thai `ImagePullBackOff`.
+Bạn sẽ thấy trạng thái `ImagePullBackOff`.
 
-## Phan 10. Don dep
+## Phần 10. Dọn dẹp
 
 ```bash
 make k8s-delete
 ```
 
-## Ghi chu
+## Ghi chú
 
-- Manifest dang dung `imagePullPolicy: IfNotPresent` de thuan tien cho local cluster.
-- Secret trong repo chi phuc vu muc dich hoc tap. Khong nen commit secret that trong moi truong thuc te.
-- Minh chua chay `kubectl apply` va `docker build` trong moi truong nay, vi workspace hien khong co ket noi toi cluster hay registry.
+- Manifest đang dùng `imagePullPolicy: IfNotPresent` để thuận tiện cho local cluster.
+- Secret trong repo chỉ phục vụ mục đích học tập. Không nên commit secret thật trong môi trường thực tế.
+- Mình chưa chạy `kubectl apply` và `docker build` trong môi trường này, vì workspace hiện không có kết nối tới cluster hay registry.
