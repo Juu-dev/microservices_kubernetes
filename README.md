@@ -300,3 +300,25 @@ Tài liệu chi tiết xem tại [LAB5-AUTOSCALING.md](./LAB5-AUTOSCALING.md).
 - Manifest đang dùng `imagePullPolicy: IfNotPresent` để thuận tiện cho local cluster.
 - Secret trong repo chỉ phục vụ mục đích học tập. Không nên commit secret thật trong môi trường thực tế.
 - Mình chưa chạy `kubectl apply` và `docker build` trong môi trường này, vì workspace hiện không có kết nối tới cluster hay registry.
+
+
+## Kiểm tra tổng kết
+
+Sau khi hoàn thành, hãy tự trả lời các câu hỏi sau:
+
+Tại sao HPA cần requests.cpu nhưng không bắt buộc limits.cpu?
+HPA sử dụng dữ liệu CPU từ đâu?
+Điều gì xảy ra nếu Metrics Server bị lỗi?
+HPA quyết định tăng Pod dựa trên CPU trung bình của Deployment hay CPU của từng Pod?
+Vì sao HPA không scale xuống ngay khi tải giảm?
+Nếu product-service kết nối đến một cơ sở dữ liệu chỉ cho phép tối đa 20 kết nối, việc tăng lên 10 Pod có thể gây ra vấn đề gì và cần thiết kế ứng dụng như thế nào để tránh?
+
+## Kết quả mong đợi
+
+Kết thúc Lab 5, hệ thống microservices từ Lab 4 sẽ được nâng cấp với khả năng tự mở rộng:
+
+product-service có cấu hình requests và limits phù hợp.
+Metrics Server thu thập và cung cấp số liệu tài nguyên.
+HPA tự động tăng số Pod khi CPU trung bình vượt ngưỡng 70%.
+HPA tự động giảm số Pod khi tải giảm.
+Bạn biết cách quan sát bằng kubectl top, kubectl get hpa, kubectl describe hpa và xử lý các lỗi phổ biến khi autoscaling không hoạt động.
